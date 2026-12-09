@@ -19,6 +19,16 @@ RUN apk add --no-cache postgresql-client nginx gettext
 # listmonk itself only ever listens on loopback; nginx owns the public port.
 ENV LISTMONK_app__address="127.0.0.1:9000"
 
+# Connection defaults for the Railway template's Postgres service (official postgres image, default
+# role and database). Baked here and not published as template variables: a literal template
+# variable reaches the deployer as a blank required field, and the entrypoint's own fallback
+# (role and database `listmonk`) names a role that image never creates.
+ENV LISTMONK_db__port="5432" \
+    LISTMONK_db__user="postgres" \
+    LISTMONK_db__database="postgres" \
+    LISTMONK_db__ssl_mode="disable" \
+    LISTMONK_ADMIN_USER="admin"
+
 COPY nginx.conf.template /etc/nginx/nginx.conf.template
 COPY proxy_common.conf /etc/nginx/proxy_common.conf
 COPY --chmod=755 railway-entrypoint.sh /usr/local/bin/railway-entrypoint.sh
