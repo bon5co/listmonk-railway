@@ -5,7 +5,10 @@
 **Deploy on Railway:** [Listmonk template](https://railway.com/deploy/listmonk-or-just-updated-mailchimp-alter?referralCode=Z1xivh&utm_medium=integration&utm_source=template&utm_campaign=generic)
 
 Wrapper image for the [Listmonk](https://listmonk.app) Railway template
-(`listmonk-...` on the Railway marketplace), pinned to listmonk **v6.2.0**.
+(`listmonk-...` on the Railway marketplace), published as the rolling `:6` tag.
+listmonk publishes only exact `vX.Y.Z` tags, so a weekly build resolves the newest
+stable `v6.x.y` on Docker Hub, builds on it and pushes `ghcr.io/bon5co/listmonk-railway:6`
+and `:latest`. It never crosses to listmonk 7.
 
 Upstream's image is used as-is; this repo only adds the boot work a Railway
 deployment needs and that listmonk offers no configuration path for.
