@@ -4,6 +4,14 @@ on:
   push:
     branches: [master]
   workflow_dispatch:
+  schedule:
+    # Weekly rebuild so the rolling :6 tag keeps tracking the newest stable listmonk v6.x.y.
+    - cron: '0 3 * * 1'
+
+env:
+  # The major line this wrapper follows. Moving to listmonk 7 is a deliberate edit here and in
+  # the Dockerfile default, never an automatic crossing.
+  LISTMONK_LINE: '6'
 
 jobs:
   publish:
@@ -13,6 +21,17 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v4
+
+      - name: Resolve the newest stable listmonk v6.x.y
+        id: upstream
+        run: |
+          set -euo pipefail
+          tags=$(curl -fsS "https://hub.docker.com/v2/repositories/listmonk/listmonk/tags?page_size=100&name=v${LISTMONK_LINE}." \
+            | jq -r '.results[].name' | grep -E "^v${LISTMONK_LINE}\.[0-9]+\.[0-9]+$" | sort -V)
+          newest=$(echo "$tags" | tail -1)
+          [ -n "$newest" ] || { echo "no listmonk/listmonk v${LISTMONK_LINE}.x.y tag found on Docker Hub" >&2; exit 1; }
+          echo "newest upstream: $newest"
+          echo "tag=$newest" >> "$GITHUB_OUTPUT"
 
       - uses: docker/login-action@v3
         with:
@@ -24,6 +43,8 @@ jobs:
         with:
           context: .
           push: true
+          build-args: |
+            LISTMONK_TAG=${{ steps.upstream.outputs.tag }}
           tags: |
-            ghcr.io/bon5co/listmonk-railway:6.2.0
+            ghcr.io/bon5co/listmonk-railway:${{ env.LISTMONK_LINE }}
             ghcr.io/bon5co/listmonk-railway:latest

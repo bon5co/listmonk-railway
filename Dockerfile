@@ -1,4 +1,12 @@
-FROM listmonk/listmonk:v6.2.0
+# listmonk/listmonk publishes only exact vX.Y.Z tags plus latest (no :v6 line tag), so the
+# major line lives here: ARG LISTMONK_TAG names the line, and the scheduled build passes
+# the newest stable v6.x.y (see .github/workflows/publish.yml), then pushes :6.
+# Local build: docker build --build-arg LISTMONK_TAG=v6.2.0 .
+# upstream: knadh/listmonk
+ARG LISTMONK_TAG=v6
+FROM listmonk/listmonk:${LISTMONK_TAG}
+ARG LISTMONK_TAG
+LABEL org.opencontainers.image.base.name="listmonk/listmonk:${LISTMONK_TAG}"
 
 # postgresql-client: seed the super admin password and the settings rows that
 #   listmonk keeps in the database rather than in its config file.
